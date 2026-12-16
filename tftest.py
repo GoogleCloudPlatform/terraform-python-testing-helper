@@ -136,6 +136,9 @@ def parse_args(init_vars: Optional[Union[Dict[str, Any], PathType]] = None,
     else:
       cmd_args.append(f'-var-file={tf_var_file}')
 
+  if kw.get('lockfile'):
+    cmd_args.append(f"-lockfile={kw['lockfile']}")
+
   if kw.get('plan_out'):
     cmd_args.append(f"-out={kw['plan_out']}")
 

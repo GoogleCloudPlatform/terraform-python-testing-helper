@@ -71,6 +71,15 @@ ARGS_TESTS = (
         'lock': False
     }, ['-lock=false']),
     ({
+        'lockfile': None
+    }, []),
+    ({
+        'lockfile': ''
+    }, []),
+    ({
+        'lockfile': 'readonly'
+    }, ['-lockfile=readonly']),
+    ({
         'plugin_dir': ''
     }, []),
     ({
