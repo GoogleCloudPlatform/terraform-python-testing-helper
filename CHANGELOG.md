@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-16
+
+- [[#96](https://github.com/GoogleCloudPlatform/terraform-python-testing-helper/pull/96)] Add lockfile flag support to `parse_args` ([juliocc](https://github.com/juliocc))
+
 ## [2.0.0] - 2026-11-20
 
 ### BREAKING CHANGES
