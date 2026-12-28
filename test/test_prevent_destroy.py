@@ -58,6 +58,21 @@ def test_compact_syntax_and_idempotent_setup(tmp_path, monkeypatch):
   assert not (mod_dir / 'main.tf.bkp').exists()
 
 
+def test_files_restored_without_cleanup_on_exit(tmp_path):
+  main_tf = tmp_path / 'main.tf'
+  original = 'prevent_destroy = true\n'
+  main_tf.write_text(original)
+  state = tmp_path / 'terraform.tfstate'
+  state.touch()
+  # 'true' stands in for Terraform, as only the file handling is under test
+  with tftest.TerraformTest(tmp_path, binary='true') as tf:
+    tf.setup(disable_prevent_destroy=True, cleanup_on_exit=False)
+    assert main_tf.read_text() == 'prevent_destroy = false\n'
+  assert main_tf.read_text() == original
+  assert not (tmp_path / 'main.tf.bkp').exists()
+  assert state.exists()
+
+
 @patch('tftest.shutil.copy')
 def test_raises_exception_if_file_backup_fails(mock_copy, fixtures_dir, caplog):
   caplog.set_level(logging.ERROR)

@@ -360,6 +360,21 @@ class TerraformTest:
       elif target.is_dir():
         _rmtree(target)
 
+    if restore_files and tf_path.is_dir():
+      _LOGGER.debug('Restoring original TF files after prevent destroy changes')
+      for bkp_file in tf_path.rglob('*.bkp'):
+        if '.terraform' in bkp_file.parts:
+          continue
+        try:
+          shutil.copy(str(bkp_file), str(bkp_file.with_suffix('')))
+        except OSError as e:
+          _LOGGER.exception(
+              f'Unable to restore terraform file {bkp_file.resolve()}')
+          raise TerraformTestError(
+              f'Restore of terraform file ({bkp_file.resolve()}) failed') from e
+        else:
+          bkp_file.unlink(missing_ok=True)
+
     if not deep:
       return
 
@@ -383,21 +398,6 @@ class TerraformTest:
     for backup_path in tf_path.glob('terraform.tfstate.backup*'):
       if backup_path.is_file():
         backup_path.unlink()
-
-    if restore_files and tf_path.is_dir():
-      _LOGGER.debug('Restoring original TF files after prevent destroy changes')
-      for bkp_file in tf_path.rglob('*.bkp'):
-        if '.terraform' in bkp_file.parts:
-          continue
-        try:
-          shutil.copy(str(bkp_file), str(bkp_file.with_suffix('')))
-        except OSError as e:
-          _LOGGER.exception(
-              f'Unable to restore terraform file {bkp_file.resolve()}')
-          raise TerraformTestError(
-              f'Restore of terraform file ({bkp_file.resolve()}) failed') from e
-        else:
-          bkp_file.unlink(missing_ok=True)
 
   def _abspath(self, path: PathType) -> Path:
     """Make relative path absolute from base dir."""
